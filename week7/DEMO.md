@@ -1,6 +1,6 @@
 # Week 7 demo
 
-From the project folder, run `python -m streamlit run week7/app.py`. The [README](README.md) lists the dependencies.
+From the project folder, run `python -m streamlit run week7/app.py`. The setup commands are in the [README](README.md).
 
 ## What I’ll show
 
@@ -19,6 +19,6 @@ From the project folder, run `python -m streamlit run week7/app.py`. The [README
 
 ## Continue from a saved edit
 
-Download **JSON (complete case)** after saving a correction. Choose **Upload case JSON** and select that file. Check the tooth, reviewer and history before making another change. The image must still be available at the saved path; otherwise the report shows a missing-image warning.
+After saving an edit, download **JSON (complete case)**. Switch to **Upload case JSON** and open that file. The points and history should be there again. Keep the X-ray where it was, or the report will show a missing-image warning.
 
-For a screen-share demo, keep the selected tooth's close-up visible while explaining which landmarks moved.
+When sharing my screen, I can use the tooth close-up to point out the two landmarks that moved.

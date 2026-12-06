@@ -108,7 +108,7 @@ def to_csv(report: Mapping[str, Any]) -> str:
 
 
 def to_json(report: Mapping[str, Any], case_input: Mapping[str, Any] | None = None) -> str:
-    """The full report plus the original input, so nothing is lost."""
+    """Include the input case so saved points and edits can be loaded again."""
     payload = dict(report)
     if case_input is not None:
         payload["input_case"] = case_input
@@ -117,7 +117,7 @@ def to_json(report: Mapping[str, Any], case_input: Mapping[str, Any] | None = No
 
 # ---- PDF
 def _register_fonts() -> tuple[str, str]:
-    """Use DejaVu Sans (it comes with matplotlib) so symbols like ≥ and ⚠ show on every computer."""
+    """Use matplotlib's DejaVu Sans for PDF symbols such as ≥ and ⚠."""
     import matplotlib
     from reportlab.lib.fonts import addMapping
     from reportlab.pdfbase import pdfmetrics
