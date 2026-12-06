@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from week4.constants import LANDMARK_NAMES
-from week7.report import LANDMARK_LABELS, history_line
+from week7.report import LANDMARK_LABELS, history_line, pbl_number, pbl_text
 
 CSV_DIGITS = 2
 
@@ -37,7 +37,7 @@ def _r(value: Any) -> Any:
 def _side(meas: Mapping[str, Any] | None, side: str) -> Any:
     if not meas or not meas.get(side):
         return ""
-    return _r(meas[side]["pbl_pct"])
+    return "" if meas[side]["pbl_pct"] is None else pbl_number(meas[side]["pbl_pct"], CSV_DIGITS)
 
 
 def csv_rows(report: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -57,13 +57,13 @@ def csv_rows(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             "measurement_status": f["status"],
             "reported_mesial_pbl_pct": _side(f, "mesial"),
             "reported_distal_pbl_pct": _side(f, "distal"),
-            "reported_pbl_max_pct": _r(f["pbl_max_pct"]),
+            "reported_pbl_max_pct": pbl_number(f["pbl_max_pct"], CSV_DIGITS) if f["pbl_max_pct"] is not None else "",
             "reported_worse_surface": f["worse_surface"] or "",
             "reported_stage": f["stage"] or "",
             "minimum_stage": f["minimum_stage"] or "",
             "auto_mesial_pbl_pct": _side(am, "mesial"),
             "auto_distal_pbl_pct": _side(am, "distal"),
-            "auto_pbl_max_pct": _r(am["pbl_max_pct"]) if am else "",
+            "auto_pbl_max_pct": pbl_number(am["pbl_max_pct"], CSV_DIGITS) if am and am["pbl_max_pct"] is not None else "",
             "auto_stage": (am or {}).get("stage") or "",
             "auto_stage_probability": _r((a or {}).get("stage_probability")),
             "auto_pbl_ci95_low": _r(ci[0]),
@@ -71,7 +71,7 @@ def csv_rows(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             "auto_orientation_switched": "" if a is None else a["orientation_switched"],
             "manual_mesial_pbl_pct": _side(mm, "mesial"),
             "manual_distal_pbl_pct": _side(mm, "distal"),
-            "manual_pbl_max_pct": _r(mm["pbl_max_pct"]) if mm else "",
+            "manual_pbl_max_pct": pbl_number(mm["pbl_max_pct"], CSV_DIGITS) if mm and mm["pbl_max_pct"] is not None else "",
             "manual_stage": (mm or {}).get("stage") or "",
             "manual_reviewer_id": (m or {}).get("reviewer_id") or "",
             "manual_saved_at_utc": (m or {}).get("saved_at_utc") or "",
@@ -84,7 +84,7 @@ def csv_rows(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             "correction_history": " | ".join(
                 f"{e['action']} by {e['reviewer_id'] or '?'} at {e['saved_at_utc'] or '?'}"
                 + ("" if e["action"] == "remove" else
-                   f" -> {'—' if e['pbl_max_pct'] is None else round(e['pbl_max_pct'], CSV_DIGITS)}% {e['stage'] or ''}".rstrip())
+                   f" -> {'—' if e['pbl_max_pct'] is None else pbl_number(e['pbl_max_pct'], CSV_DIGITS)}% {e['stage'] or ''}".rstrip())
                 for e in t["correction_history"]),
             "review_flagged": t["review_flagged"],
             "review_reasons": " | ".join(t["review_reasons"]),
@@ -141,7 +141,7 @@ def safe_slug(case_id: Any) -> str:
 
 
 def _pct(v: Any) -> str:
-    return "—" if v is None else f"{v:.1f}%"
+    return "—" if v is None else f"{pbl_text(v)}%"
 
 
 def _side_pct(meas: Mapping[str, Any] | None, side: str) -> str:

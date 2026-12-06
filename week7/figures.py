@@ -14,6 +14,7 @@ from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from PIL import Image  # noqa: E402
 
 from week4.constants import STAGE_BOUNDARIES
+from week7.report import pbl_text
 
 # Stage colours. Line style and the text label also show the stage, so colour is not needed.
 STAGE_STYLE = {
@@ -96,7 +97,7 @@ def render_case_figure(
                 ax1.plot(*p, marker="X", ms=8, mfc=MANUAL_COLOR, mec="#0b0b0b", mew=0.8)
         src = {"manual": "corrected", "auto": "AI", "none": "no value"}[final["source"]]
         if final["pbl_max_pct"] is not None:
-            line2 = f"{final['pbl_max_pct']:.1f}% · {style['name'].replace('Stage ', '')} · {src}"
+            line2 = f"{pbl_text(final['pbl_max_pct'])}% · {style['name'].replace('Stage ', '')} · {src}"
         elif final.get("minimum_stage"):
             line2 = f"1 surface · ≥{final['minimum_stage']}"
         else:

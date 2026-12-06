@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 from datetime import datetime, timezone
-import json
 from pathlib import Path
 import sys
 import tempfile
@@ -18,9 +17,10 @@ from week4.constants import LANDMARK_NAMES  # noqa: E402
 from week7.cases import build_demo_cases  # noqa: E402
 from week7.edge_cases import build_edge_cases  # noqa: E402
 from week7.export import safe_slug, to_csv, to_json, to_pdf  # noqa: E402
-from week7.figures import render_case_figure, render_tooth_zoom  # noqa: E402
+from week7.figures import render_case_figure, render_tooth_zoom
+from week7.inputs import load_case_json  # noqa: E402
 from week7.report import (  # noqa: E402
-    LANDMARK_LABELS, build_case_report, clean_landmarks, history_line, resolve_image, upload_key,
+    LANDMARK_LABELS, build_case_report, clean_landmarks, history_line, pbl_text, resolve_image, upload_key,
 )
 
 APP_METHOD = "manual entry in Week 7 reporting app"
@@ -36,7 +36,7 @@ def _demo_cases() -> dict[str, dict]:
 
 
 def _pct(value: float | None) -> str:
-    return "not measurable" if value is None else f"{value:.1f}%"
+    return "not measurable" if value is None else f"{pbl_text(value)}%"
 
 
 def _workdir() -> Path:
@@ -77,7 +77,7 @@ def _stage_text(meas: dict[str, Any] | None) -> str:
     if not meas:
         return "—"
     if meas["pbl_max_pct"] is not None:
-        return f"{meas['pbl_max_pct']:.1f}% · Stage {meas['stage']}"
+        return f"{pbl_text(meas['pbl_max_pct'])}% · Stage {meas['stage']}"
     if meas.get("minimum_stage"):
         return f"one surface only · at least Stage {meas['minimum_stage']}"
     return "not measurable"
@@ -120,8 +120,12 @@ with st.sidebar:
         if up is None:
             st.stop()
         raw = up.getvalue()
-        data = json.loads(raw)
-        source = data.get("input_case", data)
+        try:
+            source = load_case_json(raw)
+        except ValueError as exc:
+            st.error(str(exc))
+            st.stop()
+        st.caption("JSON restores the points and history. The radiograph must also be available on this computer at the saved image path.")
         case_key = upload_key(raw)
     if case_key not in st.session_state["cases"]:
         st.session_state["cases"][case_key] = copy.deepcopy(source)
@@ -155,7 +159,7 @@ st.subheader(f"Case {report['case_id']}")
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("Teeth in case", s["teeth_total"])
 c2.metric("Highest tooth stage", s["highest_tooth_stage"] or "—")
-c3.metric("Highest PBL", "—" if s["highest_pbl_pct"] is None else f"{s['highest_pbl_pct']:.1f}% ({s['highest_pbl_tooth']})")
+c3.metric("Highest PBL", "—" if s["highest_pbl_pct"] is None else f"{pbl_text(s['highest_pbl_pct'])}% ({s['highest_pbl_tooth']})")
 c4.metric("Flagged for review", s["teeth_flagged"])
 c5.metric("Teeth using corrected values", s["teeth_reported_from_manual"],
           help="Includes simulated edits in demo cases. Counts only edits used in the final report.")
@@ -174,11 +178,11 @@ for t in report["teeth"]:
     rows.append({
         "Tooth": t["label"],
         "Reported from": source_label(t),
-        "Mesial %": None if not f["mesial"] else round(f["mesial"]["pbl_pct"], 1),
-        "Distal %": None if not f["distal"] else round(f["distal"]["pbl_pct"], 1),
-        "PBL (worse) %": None if f["pbl_max_pct"] is None else round(f["pbl_max_pct"], 1),
+        "Mesial %": None if not f["mesial"] else pbl_text(f["mesial"]["pbl_pct"]),
+        "Distal %": None if not f["distal"] else pbl_text(f["distal"]["pbl_pct"]),
+        "PBL (worse) %": None if f["pbl_max_pct"] is None else pbl_text(f["pbl_max_pct"]),
         "Stage": f["stage"] or (f"≥{f['minimum_stage']}" if f["minimum_stage"] else "—"),
-        "AI PBL %": None if not am or am["pbl_max_pct"] is None else round(am["pbl_max_pct"], 1),
+        "AI PBL %": None if not am or am["pbl_max_pct"] is None else pbl_text(am["pbl_max_pct"]),
         "AI stage": (am or {}).get("stage") or "—",
         "AI P(stage)": None if not a or a["stage_probability"] is None else round(a["stage_probability"], 2),
         "AI 95% interval": "—" if not a or not a["pbl_ci95"] else "{:.1f}–{:.1f}%".format(*a["pbl_ci95"]),
@@ -218,7 +222,7 @@ if report["teeth"]:
         st.markdown(f"**AI:** {_stage_text(am)}  →  **Reported:** {_stage_text(t['final'])}")
         if t["final"]["worse_surface"]:
             st.markdown(f"**Stage set by:** {t['final']['worse_surface']} surface "
-                        f"({t['final'][t['final']['worse_surface']]['pbl_pct']:.1f}%)")
+                        f"({pbl_text(t['final'][t['final']['worse_surface']]['pbl_pct'])}%)")
         m = t["manual"]
         if m:
             moved = []
@@ -243,6 +247,7 @@ if report["teeth"]:
 
     st.markdown(f"#### Edit landmarks · {tooth_name}")
     st.caption("Enter pixel coordinates from the original X-ray. Leave a point blank if you cannot place it. "
+               "x increases to the right; y increases downward. Use the original image dimensions, not the size of the on-screen preview. "
                "Each save appears in the history beside the original prediction.")
     current = tooth.get("manual") or tooth.get("auto") or {}
     base = clean_landmarks(current.get("landmarks"))

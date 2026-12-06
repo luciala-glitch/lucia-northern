@@ -204,7 +204,7 @@ def _boundary_warnings(value: float, prefix: str) -> list[dict[str, str]]:
 
 
 def _shown(value: float, ok: Any) -> str:
-    """Round for display. Add decimals if rounding would break the rule (e.g. 14.99 -> 15.0)."""
+    """Keep small nonzero distances visible in boundary warnings."""
     for digits in range(1, 7):
         text = f"{value:.{digits}f}"
         if ok(float(text)):
@@ -212,13 +212,27 @@ def _shown(value: float, ok: Any) -> str:
     return repr(value)
 
 
+def pbl_text(value: float, min_digits: int = 1) -> str:
+    """Keep the displayed value on the same side of a stage cutoff."""
+    stage = stage_pbl(value)
+    for digits in range(min_digits, 7):
+        text = f"{value:.{digits}f}"
+        if stage_pbl(float(text)) == stage:
+            return text
+    return repr(value)
+
+
+def pbl_number(value: float | None, min_digits: int = 1) -> float | None:
+    return None if value is None else float(pbl_text(value, min_digits))
+
+
 def _stage_rule(value: float, stage: str) -> str:
     lo, hi = STAGE_BOUNDARIES
     if stage == "I":
-        return f"{_shown(value, lambda v: v < lo)}% < {lo:g}% → Stage I"
+        return f"{pbl_text(value)}% < {lo:g}% → Stage I"
     if stage == "II":
-        return f"{lo:g}% ≤ {_shown(value, lambda v: lo <= v <= hi)}% ≤ {hi:g}% → Stage II"
-    return f"{_shown(value, lambda v: v > hi)}% > {hi:g}% → Stage III/IV"
+        return f"{lo:g}% ≤ {pbl_text(value)}% ≤ {hi:g}% → Stage II"
+    return f"{pbl_text(value)}% > {hi:g}% → Stage III/IV"
 
 
 def _surface_sentence(name: str, side: Mapping[str, float] | None) -> str:
@@ -226,7 +240,7 @@ def _surface_sentence(name: str, side: Mapping[str, float] | None) -> str:
         return f"{name.capitalize()}: not measurable (bone crest missing)."
     return (
         f"{name.capitalize()}: CEJ-to-crest {side['defect_px']:.1f} px ÷ CEJ-to-apex "
-        f"{side['root_px']:.1f} px (both projected on the tooth long axis) = {side['pbl_pct']:.1f}%."
+        f"{side['root_px']:.1f} px (both projected on the tooth long axis) = {pbl_text(side['pbl_pct'])}%."
     )
 
 
@@ -498,7 +512,7 @@ def history_line(number: int, event: Mapping[str, Any]) -> str:
     when = event.get("saved_at_utc") or "—"
     if event["action"] == "remove":
         return f"{number}. removed by {who} at {when}"
-    pbl = "not measurable" if event["pbl_max_pct"] is None else f"{event['pbl_max_pct']:.1f}%"
+    pbl = "not measurable" if event["pbl_max_pct"] is None else f"{pbl_text(event['pbl_max_pct'])}%"
     return f"{number}. saved by {who} at {when}: {pbl}, Stage {event['stage'] or '—'} ({event['status']})"
 
 

@@ -17,4 +17,8 @@ From the project folder, run `python -m streamlit run week7/app.py`. The [README
 - Open **EDGE-one-surface**. T2 has no distal crest. The mesial side gives a minimum of Stage II.
 - Open **DENPAR-TEST-100** and look at T1. The model gave it Stage III/IV with 99% stage support. The reference was Stage I. The review rule missed it.
 
-I still want to check the tooth close-up on a shared screen and try the JSON file picker in a browser.
+## Continue from a saved edit
+
+Download **JSON (complete case)** after saving a correction. Choose **Upload case JSON** and select that file. Check the tooth, reviewer and history before making another change. The image must still be available at the saved path; otherwise the report shows a missing-image warning.
+
+For a screen-share demo, keep the selected tooth's close-up visible while explaining which landmarks moved.

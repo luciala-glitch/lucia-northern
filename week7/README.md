@@ -4,7 +4,7 @@ In Week 5 I saved the landmarks for each tooth. This week I used those points to
 
 On a Mac, double-click `Open-Week7.command` inside the week7 folder to open the editor. Keep the terminal window open during the demo. You can also use the commands below.
 
-The [case browser](case-review.html) shows saved results. In the editor you can select a tooth, enter your name under **Reviewer name or ID**, edit its points and export the updated report.
+The [case browser](case-review.html) shows saved results. Download the repository and open this HTML file locally; GitHub displays its source code. In the editor you can select a tooth, enter your name under **Reviewer name or ID**, edit its points and export the updated report.
 
 ## Try one case
 
@@ -17,7 +17,7 @@ python -m streamlit run week7/app.py
 
 Choose **DENPAR-TEST-68**, leave simulated corrections on, and select **T4**. The original prediction gives 31.2% PBL (Stage II). After two landmarks move, the distal surface gives 35.0% (Stage III/IV). The close-up shows which points moved. The history below it records where the correction came from.
 
-The PDF includes the annotated image, tooth table and warnings. The CSV has one row per tooth. The JSON includes the input coordinates and correction history. Edits last for the current session, so download the JSON to keep them. [Example PDF](reports/cases/DENPAR-TEST-68/DENPAR-TEST-68.pdf) · [Demo walkthrough](DEMO.md)
+The PDF includes the annotated image, tooth table and warnings. The CSV has one row per tooth. The JSON includes the input coordinates and correction history. Edits last for the current session, so download the JSON to keep them. To continue later, choose **Upload case JSON** and select that export. The JSON keeps the points and history; it does not embed the X-ray, so keep the image at its saved path. [Example PDF](reports/cases/DENPAR-TEST-68/DENPAR-TEST-68.pdf) · [Demo walkthrough](DEMO.md)
 
 ## What I found
 
@@ -51,25 +51,10 @@ python -m week7.build_reports
 
 Rebuilding uses the images in `week4/demo_denpar/external_test/` and the saved predictions in `week5/reports/`. The generated files go into [reports](reports/). The JSON fields are defined in the [report schema](case_report.schema.json).
 
-## Warnings
+## Common warnings
 
-| Code | Level | When |
-|---|---|---|
-| `MISSING_LANDMARKS` | high | a point needed for the long axis is missing; no PBL |
-| `SINGLE_SURFACE_ONLY` | high | one crest is missing; no stage, only "at least Stage X" |
-| `INVALID_GEOMETRY` | high | the calculator rejected the points, e.g. crest above the CEJ |
-| `CORRECTION_INVALID` | high | the correction cannot be measured; nothing is reported |
-| `CORRECTION_PROVENANCE_MISSING` | high | the correction has no reviewer, time or method; it is not used |
-| `FLAGGED_NOT_REVIEWED` | high | flagged by the Week 5 rule but not corrected yet |
-| `LOW_STAGE_SUPPORT` | medium | the AI stage has less than 94% support (Week 5 rule) |
-| `NEAR_STAGE_BOUNDARY` | medium | the reported PBL is within 3 pp of 15% or 33% |
-| `ORIENTATION_SWITCHED` | medium | the orientation check reversed the apex direction |
-| `STAGE_CHANGED_BY_CORRECTION` | medium | the AI stage and corrected stage are different |
-| `INTERVAL_SPANS_BOUNDARY` | info | the AI 95% interval crosses 15% or 33% |
-| `WIDE_INTERVAL` | info | the AI 95% interval is wider than 20 pp |
-| `CORRECTION_OUTSIDE_AI_95` | info | a point was moved outside the AI 95% circle |
-| `CORRECTION_ADDED_OR_REMOVED` | info | the correction added or removed a point |
-| `MANUAL_NO_MODEL_UNCERTAINTY` | info | corrected values have no model interval |
-| `MISSING_CASE_ID`, `NO_IMAGE`, `IMAGE_NOT_FOUND`, `NO_TEETH`, `DUPLICATE_TOOTH_ID` | case | incomplete case data |
+Missing points can leave a tooth unmeasurable or give only a minimum stage. Values near 15% or 33% get a boundary warning. Corrections that change the stage are marked separately. The [warning reference](WARNINGS.md) lists all codes.
 
-The interval crossed a stage cutoff for 27 of the 36 teeth. I moved this warning to info so the other warnings are easier to find.
+## Editing coordinates
+
+The editor uses pixels in the original image: x increases to the right and y increases downward. Resizing the preview does not change those coordinates. Select a tooth first, then edit its named landmarks. Direct dragging on the image is not implemented yet.
