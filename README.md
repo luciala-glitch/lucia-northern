@@ -10,7 +10,7 @@ and reports can be reviewed from one GitHub link.
 | Week 3 | [`week3/`](week3/) | Typed long-axis projection, statistical agreement, sensitivity and contrast analysis, validated JSON/CSV exports. |
 | Week 4 | [`week4/`](week4/) | Pretrained heatmap landmark detector vs classical baseline on 1,657 DenPAR teeth (radiograph-level 5-fold CV + external test), uncertainty-based rejection, failure analysis, and an auto-detect → correct → export review App. |
 | Week 5 | [`week5/`](week5/) | Refines the Week 4 model, checks its uncertainty, improves the review rule, and adds 12 annotated clinical examples. |
-| Week 6 | — | No new folder. I used this week to revise and tidy the earlier weeks' code and reports. |
+| Week 6 | — | Review of earlier work; no separate Week 6 folder or report. |
 | Week 7 | [`week7/`](week7/) | Turns the measurements into case reports: annotated radiograph, PBL and stage per tooth, warnings, AI vs corrected values, and PDF/CSV/JSON export. Tested on 19 cases. |
 
 ## Quick start
@@ -85,6 +85,10 @@ python -m streamlit run week5/app.py
 See [`week5/README.md`](week5/README.md) for the Week 4 vs Week 5 comparison,
 uncertainty results, annotated examples, model weights, limitations, and links
 to the Week 5 reports.
+
+### Week 6 review
+
+Week 6 has no separate submission folder. The earlier results are in the [Week 5 summary](week5/README.md), with model comparisons and uncertainty checks linked there. The case reporting workflow is documented under Week 7 below.
 
 ### Run Week 7
 
