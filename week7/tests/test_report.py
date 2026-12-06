@@ -1,4 +1,4 @@
-"""Report calculations: independent recomputation, traceability, missing/incomplete data."""
+"""Report calculations: calculator consistency, traceability, missing/incomplete data."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ CASES = build_demo_cases()
 CASE_IDS = [c["case_id"] for c in CASES]
 
 
-def _independent(lm):
+def _week3_result(lm):
     return calculate_tooth_pbl(ToothLandmarks(
         SideLandmarks(lm["mesial_cej"], lm["mesial_bc"]),
         SideLandmarks(lm["distal_cej"], lm["distal_bc"]),
@@ -34,13 +34,13 @@ def test_at_least_ten_representative_cases():
 
 
 @pytest.mark.parametrize("case", CASES, ids=CASE_IDS)
-def test_reported_values_match_independent_calculation(case):
+def test_reported_values_match_week3_calculator(case):
     report = build_case_report(case)
     for tin, t in zip(case["teeth"], report["teeth"]):
         src = t["final"]["source"]
         assert src in ("auto", "manual")
         lm = tin["manual"]["landmarks"] if src == "manual" else tin["auto"]["landmarks"]
-        exp = _independent(lm)
+        exp = _week3_result(lm)
         assert t["final"]["mesial"]["pbl_pct"] == pytest.approx(exp.mesial.pbl_pct, abs=1e-9)
         assert t["final"]["distal"]["pbl_pct"] == pytest.approx(exp.distal.pbl_pct, abs=1e-9)
         assert t["final"]["pbl_max_pct"] == pytest.approx(exp.pbl_max_pct, abs=1e-9)
@@ -157,7 +157,7 @@ def test_bad_coordinates_treated_as_missing(bad):
     assert m["missing_landmarks"] == ["mesial_cej"]
 
 
-# ---- review fixes (GPT review, 2026-11-20) ----------------------------------------
+# Regression checks for correction history and stage boundaries.
 from week7.report import _stage_rule  # noqa: E402
 
 BASE = {"mesial_cej": [0, 0], "distal_cej": [10, 0], "mesial_bc": [0, 20], "distal_bc": [10, 10], "apex": [5, 100]}

@@ -11,7 +11,7 @@ from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from week7.cases import build_demo_cases  # noqa: E402
 from week7.edge_cases import build_edge_cases  # noqa: E402
-from week7.report import build_case_report  # noqa: E402
+from week7.report import build_case_report, pbl_text  # noqa: E402
 
 APP = "week7/app.py"
 EDGE_KEYS = ["[edge] EDGE-missing-apex", "[edge] EDGE-one-surface", "[edge] EDGE-invalid-correction",
@@ -59,11 +59,11 @@ def test_app_values_match_report_for_every_demo_case():
         table = at.dataframe[0].value
         assert len(table) == len(report["teeth"])
         for (_, row), t in zip(table.iterrows(), report["teeth"]):
-            assert row["PBL (worse) %"] == pytest.approx(round(t["final"]["pbl_max_pct"], 1))
-            assert row["Mesial %"] == pytest.approx(round(t["final"]["mesial"]["pbl_pct"], 1))
-            assert row["Distal %"] == pytest.approx(round(t["final"]["distal"]["pbl_pct"], 1))
+            assert row["PBL (worse) %"] == pbl_text(t["final"]["pbl_max_pct"])
+            assert row["Mesial %"] == pbl_text(t["final"]["mesial"]["pbl_pct"])
+            assert row["Distal %"] == pbl_text(t["final"]["distal"]["pbl_pct"])
             assert row["Stage"] == t["final"]["stage"]
-            assert row["AI PBL %"] == pytest.approx(round(t["auto"]["measurement"]["pbl_max_pct"], 1))
+            assert row["AI PBL %"] == pbl_text(t["auto"]["measurement"]["pbl_max_pct"])
 
 
 @pytest.mark.parametrize("key", EDGE_KEYS)

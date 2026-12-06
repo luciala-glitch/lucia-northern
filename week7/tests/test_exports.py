@@ -15,7 +15,7 @@ from week7.build_reports import FIXED_TIME, OUT, export_case
 from week7.cases import build_demo_cases
 from week7.edge_cases import build_edge_cases
 from week7.export import CSV_DIGITS, to_csv, to_json
-from week7.report import build_case_report
+from week7.report import build_case_report, pbl_text
 
 SCHEMA = json.loads((Path(__file__).resolve().parents[1] / "case_report.schema.json").read_text())
 CASES = build_demo_cases()
@@ -25,6 +25,31 @@ IDS = [str(c["case_id"]) for c in ALL]
 
 def _num(text):
     return None if text == "" else float(text)
+
+
+@pytest.mark.parametrize("value,shown,stage", [
+    (14.99, "14.99", "I"), (14.999, "14.999", "I"), (15.0, "15.0", "II"),
+    (33.0, "33.0", "II"), (33.01, "33.01", "III/IV"), (33.004, "33.004", "III/IV"),
+])
+def test_boundary_values_stay_consistent_in_text_csv_and_pdf(value, shown, stage, tmp_path):
+    # A vertical 100-pixel root makes the crest y coordinate the PBL percentage.
+    from week7.export import to_pdf
+
+    case = {"case_id": "boundary", "teeth": [{"tooth_id": 1, "auto": {"landmarks": {
+        "mesial_cej": [0, 0], "distal_cej": [10, 0], "apex": [5, 100],
+        "mesial_bc": [0, value], "distal_bc": [10, 1],
+    }}}]}
+    report = build_case_report(case)
+    tooth = report["teeth"][0]
+    assert tooth["final"]["stage"] == stage
+    assert pbl_text(tooth["final"]["pbl_max_pct"]) == shown
+    assert f"{shown}%" in tooth["interpretation"]
+    row = next(csv.DictReader(io.StringIO(to_csv(report))))
+    assert float(row["reported_pbl_max_pct"]) == value
+    assert row["reported_stage"] == stage
+    pdf = to_pdf(report, None, tmp_path / "boundary.pdf")
+    text = " ".join(page.extract_text() for page in PdfReader(pdf).pages)
+    assert f"{shown}%" in text
 
 
 @pytest.mark.parametrize("case", ALL, ids=IDS)
